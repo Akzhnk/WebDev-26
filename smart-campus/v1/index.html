@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Campus Room Checker v1</title>
+<style>
+  body{font-family:sans-serif;max-width:480px;margin:20px auto;padding:0 16px}
+  label{display:block;margin-top:10px}
+  input{width:100%;padding:8px;box-sizing:border-box}
+  button{margin-top:14px;padding:10px;width:100%}
+  #result{margin-top:16px;padding:12px;font-weight:bold}
+  .ok{background:#d4f7d4}.bad{background:#f7d4d4}
+</style>
+</head>
+<body>
+<h1>Room A101 Availability</h1>
+<p>Now: 09:00 (540). Existing booking: 10:00–11:00 (600–660).</p>
+
+<label>Start (minutes after midnight)<input id="start" type="number"></label>
+<label>End (minutes after midnight)<input id="end" type="number"></label>
+<button id="check">Check availability</button>
+<div id="result"></div>
+
+<script>
+// v1: data, rules and UI all in one file (refactored in Assignment 04)
+const NOW = 540;
+const BLOCKED = false;
+const EXISTING = [[600, 660]];
+
+function can_book(start, end, now, blocked, existing) {
+  if (!Number.isInteger(start) || !Number.isInteger(end)) return false;
+  if (start < 0 || end > 1440 || start >= end) return false; // AC1
+  if (start <= now) return false;                            // AC1
+  if (end - start > 120) return false;                       // AC2
+  if (blocked) return false;                                 // AC3
+  for (const [s, e] of existing) {                           // AC4
+    if (start < e && s < end) return false;
+  }
+  return true;
+}
+
+document.getElementById("check").onclick = function () {
+  const start = Number(document.getElementById("start").value);
+  const end = Number(document.getElementById("end").value);
+  const box = document.getElementById("result");
+  // duplicated validation for messages (AC6)
+  let msg = "";
+  if (start >= end) msg = "End must be after start.";
+  else if (start <= 540) msg = "Start must be after now (540).";
+  else if (end - start > 120) msg = "Maximum duration is 120 minutes.";
+  const ok = can_book(start, end, NOW, BLOCKED, EXISTING);
+  box.className = ok ? "ok" : "bad";
+  box.textContent = ok ? "Available" : "Unavailable" + (msg ? " – " + msg : "");
+};
+</script>
+</body>
+</html>
